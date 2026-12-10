@@ -207,6 +207,9 @@ def submit_for_review(claim_id: str):
             final_payable = concession.get("final_amount", orig_bill)
             savings = concession.get("savings", 0)
             copay = concession.get("copay_amount", 0)
+            bill["insurance"] = concession
+            bill["original_total"] = orig_bill
+            bill["total_amount"] = final_payable
         else:
             final_payable = orig_bill
             savings = 0
@@ -247,6 +250,26 @@ def submit_for_review(claim_id: str):
         save_state(claim_id, ClaimState.WAITING_FOR_HUMAN_APPROVAL)
         
         write_audit_event(claim_id, "system", "CLAIM_PREPARED", metadata={"bill_amount": final_payable, "original_bill": orig_bill})
+
+        # Notify patient's guardian with submitted and missing documents
+        guardian_email = patient.get("guardian_email") if patient else None
+        if guardian_email:
+            try:
+                from email_service import send_cashless_claim_docs_to_guardian
+                required_docs = ["insurance_card", "id_proof", "prescription", "discharge_summary"]
+                uploaded_docs = list(db["insurance_documents"].find({"claim_id": claim_id}, {"_id": 0, "doc_type": 1, "filename": 1}))
+                submitted_by_type = {}
+                for d in uploaded_docs:
+                    dt = d.get("doc_type")
+                    if dt:
+                        submitted_by_type[dt] = d
+                submitted_docs = list(submitted_by_type.values())
+                missing_docs = [t for t in required_docs if t not in submitted_by_type]
+                send_cashless_claim_docs_to_guardian(
+                    guardian_email, patient, claim_id, submitted_docs, missing_docs
+                )
+            except Exception as email_err:
+                print(f"Failed to send cashless claim document email to guardian: {email_err}")
         
         return {"claim_id": claim_id, "state": "WAITING_FOR_HUMAN_APPROVAL", "bill_amount": final_payable}
     except HTTPException:
