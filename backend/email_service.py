@@ -137,11 +137,20 @@ def create_discharge_pdf(patient, summary, prescription, bill):
     if bill['breakdown'].get('additional_charges', 0) > 0:
         bill_data.append(['Medical Procedures & Diagnostics', f"{bill['breakdown']['additional_charges']:,.2f}"])
     
+    subtotal_row_idx = len(bill_data)
     bill_data.extend([
         ['Subtotal', f"{bill['breakdown'].get('subtotal', 0):,.2f}"],
         ['GST (18%)', f"{bill['breakdown'].get('gst_18_percent', 0):,.2f}"],
-        ['TOTAL PAYABLE', f"{bill['total_amount']:,.2f}"],
     ])
+    insurance_info = bill.get("insurance") or {}
+    original_total = bill.get("original_total")
+    if insurance_info.get("is_covered") or (original_total and original_total > bill["total_amount"]):
+        savings = insurance_info.get("savings")
+        if savings is None and original_total:
+            savings = round(original_total - bill["total_amount"], 2)
+        company_name = insurance_info.get("company") or "Cashless Insurance"
+        bill_data.append([f'Insurance Concession ({company_name})', f"-{float(savings or 0):,.2f}"])
+    bill_data.append(['TOTAL PAYABLE', f"{bill['total_amount']:,.2f}"])
     
     bill_table = Table(bill_data, colWidths=[5*inch, 2*inch])
     bill_table.setStyle(TableStyle([
@@ -153,7 +162,7 @@ def create_discharge_pdf(patient, summary, prescription, bill):
         ('FONTSIZE', (0, 1), (-1, -2), 9),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
         ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('LINEBELOW', (0, -3), (-1, -3), 1, colors.HexColor('#cccccc')),
+        ('LINEBELOW', (0, subtotal_row_idx), (-1, subtotal_row_idx), 1, colors.HexColor('#cccccc')),
         ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
         ('FONTSIZE', (0, -1), (-1, -1), 11),
         ('LINEABOVE', (0, -1), (-1, -1), 1.5, colors.HexColor('#333333')),

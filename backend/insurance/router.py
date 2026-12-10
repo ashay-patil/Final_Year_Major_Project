@@ -207,6 +207,9 @@ def submit_for_review(claim_id: str):
             final_payable = concession.get("final_amount", orig_bill)
             savings = concession.get("savings", 0)
             copay = concession.get("copay_amount", 0)
+            bill["insurance"] = concession
+            bill["original_total"] = orig_bill
+            bill["total_amount"] = final_payable
         else:
             final_payable = orig_bill
             savings = 0

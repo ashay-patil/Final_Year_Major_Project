@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 from database import (
+    db,
     patients_collection, 
     discharge_logs_collection,
     nurse_tasks_collection,
@@ -594,6 +595,47 @@ def get_billing_patients():
     print(f"💰 Billing Portal: Found {len(patients)} patients")  # Debug log
     return {"patients": patients}
 
+def _apply_active_cashless_concession(patient_id: str, patient: dict, bill: dict) -> dict:
+    """Ensure bill reflects the reduced payable amount when an active cashless claim/concession applies."""
+    if not bill or (bill.get("insurance") or {}).get("is_covered"):
+        return bill
+
+    active_claim = db["claims"].find_one(
+        {"patient_id": patient_id, "cashless_selected": True, "state": {"$ne": "REJECTED"}},
+        {"_id": 0},
+        sort=[("updated_at", -1)]
+    )
+
+    concession = None
+    final_amount = None
+    orig_total = bill.get("original_total") or bill.get("total_amount", 0)
+
+    if active_claim:
+        claim_concession = active_claim.get("insurance_data") or {}
+        if claim_concession.get("is_covered"):
+            concession = claim_concession
+            final_amount = claim_concession.get("final_amount")
+        if final_amount is None and active_claim.get("final_patient_payable") is not None:
+            final_amount = active_claim.get("final_patient_payable")
+            if active_claim.get("original_bill_amount"):
+                orig_total = active_claim["original_bill_amount"]
+    elif (patient.get("insurance_concession") or {}).get("is_covered"):
+        rejected_claim = db["claims"].find_one(
+            {"patient_id": patient_id, "state": "REJECTED"},
+            {"_id": 0}
+        )
+        if not rejected_claim:
+            concession = patient["insurance_concession"]
+            final_amount = concession.get("final_amount")
+
+    if final_amount is not None and float(final_amount) < float(orig_total):
+        bill = dict(bill)
+        bill["original_total"] = orig_total
+        bill["total_amount"] = round(float(final_amount), 2)
+        if concession:
+            bill["insurance"] = concession
+    return bill
+
 @app.post("/api/billing/{patient_id}/generate")
 def generate_billing(patient_id: str, data: dict = None):
     """Generate bill for patient, optionally with insurance concession"""
@@ -645,6 +687,10 @@ def generate_billing(patient_id: str, data: dict = None):
                 bill["total_amount"] = insurance_data["final_amount"]
         except Exception as e:
             print(f"Insurance calculation error: {e}")
+    else:
+        bill = _apply_active_cashless_concession(patient_id, patient, bill)
+        if (bill.get("insurance") or {}).get("is_covered"):
+            insurance_data = bill["insurance"]
     
     # Update patient with bill
     patients_collection.update_one(
@@ -743,6 +789,7 @@ def download_bill_pdf(patient_id: str):
     if not bill:
         from agents.billing_agent import calculate_bill
         bill = calculate_bill(patient)
+    bill = _apply_active_cashless_concession(patient_id, patient, bill)
     
     # Create PDF
     buffer = BytesIO()
@@ -777,8 +824,16 @@ def download_bill_pdf(patient_id: str):
         ["Additional Charges", f"₹{bill['breakdown'].get('additional_charges', 0):,.2f}"],
         ["Subtotal", f"₹{bill['breakdown'].get('subtotal', 0):,.2f}"],
         ["GST (18%)", f"₹{bill['breakdown'].get('gst_18_percent', 0):,.2f}"],
-        ["TOTAL AMOUNT", f"₹{bill['total_amount']:,.2f}"]
     ]
+    insurance_info = bill.get("insurance") or {}
+    original_total = bill.get("original_total")
+    if insurance_info.get("is_covered") or (original_total and original_total > bill["total_amount"]):
+        savings = insurance_info.get("savings")
+        if savings is None and original_total:
+            savings = round(original_total - bill["total_amount"], 2)
+        company_name = insurance_info.get("company") or "Cashless Insurance"
+        bill_data.append([f"Insurance Concession ({company_name})", f"-₹{float(savings or 0):,.2f}"])
+    bill_data.append(["TOTAL AMOUNT", f"₹{bill['total_amount']:,.2f}"])
     
     bill_table = Table(bill_data, colWidths=[4*inch, 2*inch])
     bill_table.setStyle(TableStyle([
@@ -816,10 +871,11 @@ def send_documents_to_guardian(patient_id: str):
     if not bill:
         from agents.billing_agent import calculate_bill
         bill = calculate_bill(patient)
-        patients_collection.update_one(
-            {"patient_id": patient_id},
-            {"$set": {"bill": bill}}
-        )
+    bill = _apply_active_cashless_concession(patient_id, patient, bill)
+    patients_collection.update_one(
+        {"patient_id": patient_id},
+        {"$set": {"bill": bill}}
+    )
     
     # Send email with PDF
     guardian_email = patient.get("guardian_email")
