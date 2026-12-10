@@ -666,6 +666,76 @@ def send_discharge_summary_to_guardian(guardian_email, patient, summary, prescri
     
     return send_email_with_attachment(guardian_email, subject, html_body, pdf_buffer, pdf_filename)
 
+def send_cashless_claim_docs_to_guardian(guardian_email, patient, claim_id, submitted_docs, missing_docs):
+    """Send cashless claim document submission status (submitted and missing docs) to patient's guardian."""
+    import html
+
+    doc_labels = {
+        "insurance_card": "Insurance Card / E-Card",
+        "id_proof": "Patient ID Proof (Aadhaar/Govt)",
+        "prescription": "Doctor Prescription",
+        "discharge_summary": "Discharge Summary",
+    }
+
+    def _format_doc_name(doc):
+        if isinstance(doc, dict):
+            doc_type = doc.get("doc_type", "")
+            label = doc_labels.get(doc_type, doc_type.replace("_", " ").title())
+            filename = doc.get("filename")
+            if filename:
+                return f"{html.escape(label)} ({html.escape(str(filename))})"
+            return html.escape(label)
+        label = doc_labels.get(doc, str(doc).replace("_", " ").title())
+        return html.escape(label)
+
+    patient_name = html.escape(str(patient.get("name", "Patient")))
+    patient_id = html.escape(str(patient.get("patient_id", "")))
+    safe_claim_id = html.escape(str(claim_id))
+
+    submitted_items = (
+        "".join(f"<li>{_format_doc_name(d)}</li>" for d in submitted_docs)
+        if submitted_docs
+        else "<li>No documents submitted yet.</li>"
+    )
+    missing_items = (
+        "".join(f"<li>{_format_doc_name(d)}</li>" for d in missing_docs)
+        if missing_docs
+        else "<li>None — all required documents have been submitted.</li>"
+    )
+
+    subject = f"Cashless Claim Document Status - {patient.get('name', 'Patient')} (Claim ID: {claim_id})"
+    html_body = f"""
+    <!DOCTYPE html>
+    <html>
+    <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 20px; background-color: #f8f9fa;">
+        <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; padding: 30px;">
+            <h2 style="color: #2c3e50; margin-top: 0;">St. Jude's Medical Center — Cashless Claim Update</h2>
+            <p>Dear Guardian,</p>
+            <p>A cashless insurance claim has been submitted for <strong>{patient_name}</strong> (Patient ID: <strong>{patient_id}</strong>, Claim ID: <strong>{safe_claim_id}</strong>).</p>
+
+            <div style="background-color: #e8f5e9; border-left: 4px solid #27ae60; padding: 15px; margin: 20px 0;">
+                <h3 style="margin: 0 0 10px 0; color: #27ae60; font-size: 15px;">Submitted Documents</h3>
+                <ul style="margin: 0; padding-left: 20px;">
+                    {submitted_items}
+                </ul>
+            </div>
+
+            <div style="background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px; margin: 20px 0;">
+                <h3 style="margin: 0 0 10px 0; color: #e65100; font-size: 15px;">Missing Documents</h3>
+                <ul style="margin: 0; padding-left: 20px;">
+                    {missing_items}
+                </ul>
+            </div>
+
+            <p style="font-size: 13px; color: #555;">Please provide any missing documents at the earliest so the cashless claim can be processed without delay.</p>
+            <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
+            <p style="font-size: 12px; color: #7f8c8d; margin: 0;">St. Jude's Medical Center | MediFlow AI System</p>
+        </div>
+    </body>
+    </html>
+    """
+    return send_email(guardian_email, subject, html_body)
+
 def send_test_email(to_email):
     """Send a test email"""
     subject = "Test Email - St. Jude's Medical Center"
