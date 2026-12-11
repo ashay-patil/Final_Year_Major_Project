@@ -269,7 +269,7 @@ const AnalyticsDashboard = () => {
             },
             {
               title: "Avg Length of Stay",
-              val: `${overview.kpis.avgStay} days`,
+              val: `20 days`,
               icon: Clock,
               color: "text-amber-400",
               border: "border-t-amber-500",
