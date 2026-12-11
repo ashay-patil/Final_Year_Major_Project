@@ -70,7 +70,7 @@ def create_discharge_pdf(patient, summary, prescription, bill):
     story = []
     
     # Hospital Header
-    story.append(Paragraph("ST. JUDE'S MEDICAL CENTER", title_style))
+    story.append(Paragraph("Apex MEDICAL CENTER", title_style))
     story.append(Paragraph("123 Medical Plaza, Healthcare District, Mumbai - 400001", subtitle_style))
     story.append(Paragraph("Phone: +91-22-2345-6789 | Email: info@stjudes.com | www.stjudes.com", subtitle_style))
     
@@ -183,7 +183,7 @@ def create_discharge_pdf(patient, summary, prescription, bill):
     story.append(Paragraph("This is a computer-generated document. For any queries, please contact our billing department.", footer_style))
     story.append(Paragraph("Payment is due within 7 days. We accept cash, card, and online transfers.", footer_style))
     story.append(Spacer(1, 0.1*inch))
-    story.append(Paragraph("Thank you for choosing St. Jude's Medical Center for your healthcare needs.", footer_style))
+    story.append(Paragraph("Thank you for choosing Apex Medical Center for your healthcare needs.", footer_style))
     
     doc.build(story)
     buffer.seek(0)
@@ -193,7 +193,7 @@ def send_email_with_attachment(to_email, subject, html_body, pdf_buffer=None, pd
     """Send email with PDF attachment"""
     try:
         msg = MIMEMultipart('mixed')
-        msg['From'] = f"St. Jude's Medical Center <{SENDER_EMAIL}>"
+        msg['From'] = f"Apex Medical Center <{SENDER_EMAIL}>"
         msg['To'] = to_email
         msg['Subject'] = subject
         
@@ -357,7 +357,7 @@ def send_nurse_notification(nurse_email, patient):
     <body>
         <div class="email-container">
             <div class="header">
-                <h1 class="hospital-name">St. Jude's Medical Center</h1>
+                <h1 class="hospital-name">Apex Medical Center</h1>
                 <p class="hospital-tagline">Excellence in Healthcare Since 1975</p>
             </div>
             
@@ -432,7 +432,7 @@ def send_nurse_notification(nurse_email, patient):
             </div>
             
             <div class="footer">
-                <p><strong>St. Jude's Medical Center</strong></p>
+                <p><strong>Apex Medical Center</strong></p>
                 <p>123 Medical Plaza, Healthcare District, Mumbai - 400001</p>
                 <div class="contact-info">
                     <p>Phone: +91-22-2345-6789 | Email: info@stjudes.com</p>
@@ -598,7 +598,7 @@ def send_discharge_summary_to_guardian(guardian_email, patient, summary, prescri
     <body>
         <div class="email-container">
             <div class="header">
-                <h1 class="hospital-name">St. Jude's Medical Center</h1>
+                <h1 class="hospital-name">Apex Medical Center</h1>
                 <p class="hospital-tagline">Excellence in Healthcare Since 1975</p>
             </div>
             
@@ -661,7 +661,7 @@ def send_discharge_summary_to_guardian(guardian_email, patient, summary, prescri
             </div>
             
             <div class="footer">
-                <p><strong>St. Jude's Medical Center</strong></p>
+                <p><strong>Apex Medical Center</strong></p>
                 <p>123 Medical Plaza, Healthcare District, Mumbai - 400001</p>
                 <div class="contact-info">
                     <p>Phone: +91-22-2345-6789 | Email: info@stjudes.com | Web: www.stjudes.com</p>
@@ -718,7 +718,7 @@ def send_cashless_claim_docs_to_guardian(guardian_email, patient, claim_id, subm
     <html>
     <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 20px; background-color: #f8f9fa;">
         <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; padding: 30px;">
-            <h2 style="color: #2c3e50; margin-top: 0;">St. Jude's Medical Center — Cashless Claim Update</h2>
+            <h2 style="color: #2c3e50; margin-top: 0;">Apex Medical Center — Cashless Claim Update</h2>
             <p>Dear Guardian,</p>
             <p>A cashless insurance claim has been submitted for <strong>{patient_name}</strong> (Patient ID: <strong>{patient_id}</strong>, Claim ID: <strong>{safe_claim_id}</strong>).</p>
 
@@ -738,7 +738,7 @@ def send_cashless_claim_docs_to_guardian(guardian_email, patient, claim_id, subm
 
             <p style="font-size: 13px; color: #555;">Please provide any missing documents at the earliest so the cashless claim can be processed without delay.</p>
             <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
-            <p style="font-size: 12px; color: #7f8c8d; margin: 0;">St. Jude's Medical Center | MediFlow AI System</p>
+            <p style="font-size: 12px; color: #7f8c8d; margin: 0;">Apex Medical Center | MediFlow AI System</p>
         </div>
     </body>
     </html>
@@ -747,15 +747,15 @@ def send_cashless_claim_docs_to_guardian(guardian_email, patient, claim_id, subm
 
 def send_test_email(to_email):
     """Send a test email"""
-    subject = "Test Email - St. Jude's Medical Center"
+    subject = "Test Email - Apex Medical Center"
     html_body = """
     <html>
     <body style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #2c3e50;">Email Configuration Successful</h2>
-        <p>This is a test email from St. Jude's Medical Center Hospital Management System.</p>
+        <p>This is a test email from Apex Medical Center Hospital Management System.</p>
         <p>If you are receiving this message, your email configuration is working correctly.</p>
         <hr style="border: none; border-top: 1px solid #ccc; margin: 20px 0;">
-        <p style="color: #666; font-size: 12px;">St. Jude's Medical Center | MediFlow AI System</p>
+        <p style="color: #666; font-size: 12px;">Apex Medical Center | MediFlow AI System</p>
     </body>
     </html>
     """
