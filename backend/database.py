@@ -167,7 +167,7 @@ def init_sample_data():
                 "age": 45,
                 "diagnosis": "Acute Myocardial Infarction",
                 "admission_date": "2025-09-20",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "120/80",
                     "heart_rate": 75,
@@ -188,7 +188,7 @@ def init_sample_data():
                 "age": 28,
                 "diagnosis": "Acute Appendicitis",
                 "admission_date": "2025-09-22",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "110/70",
                     "heart_rate": 80,
@@ -209,7 +209,7 @@ def init_sample_data():
                 "age": 52,
                 "diagnosis": "COPD",
                 "admission_date": "2025-09-25",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "125/85",
                     "heart_rate": 82,
@@ -230,7 +230,7 @@ def init_sample_data():
                 "age": 36,
                 "diagnosis": "Fractured Femur",
                 "admission_date": "2025-09-30",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "115/75",
                     "heart_rate": 72,
@@ -251,7 +251,7 @@ def init_sample_data():
                 "age": 50,
                 "diagnosis": "Type 2 Diabetes",
                 "admission_date": "2025-10-01",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "135/85",
                     "heart_rate": 76,
@@ -272,7 +272,7 @@ def init_sample_data():
                 "age": 22,
                 "diagnosis": "Pneumonia",
                 "admission_date": "2025-09-19",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "110/68",
                     "heart_rate": 85,
@@ -293,7 +293,7 @@ def init_sample_data():
                 "age": 29,
                 "diagnosis": "Gallstones",
                 "admission_date": "2025-09-23",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "120/80",
                     "heart_rate": 78,
@@ -314,7 +314,7 @@ def init_sample_data():
                 "age": 37,
                 "diagnosis": "Asthma Attack",
                 "admission_date": "2025-10-02",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "124/79",
                     "heart_rate": 88,
@@ -335,7 +335,7 @@ def init_sample_data():
                 "age": 72,
                 "diagnosis": "Stroke Rehab",
                 "admission_date": "2025-09-29",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "142/90",
                     "heart_rate": 80,
@@ -356,7 +356,7 @@ def init_sample_data():
                 "age": 55,
                 "diagnosis": "Heart Valve Replacement",
                 "admission_date": "2025-09-28",
-                "guardian_email": "yashasvipagdhune@gmail.com",
+                "guardian_email": "jpatel12107428@gmail.com",
                 "vital_signs": {
                     "blood_pressure": "132/84",
                     "heart_rate": 73,

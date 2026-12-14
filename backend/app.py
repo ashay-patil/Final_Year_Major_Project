@@ -799,7 +799,7 @@ def download_bill_pdf(patient_id: str):
     
     title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=20, textColor=colors.HexColor('#dc2626'))
     story.append(Paragraph("INVOICE", title_style))
-    story.append(Paragraph("St. Jude's Medical Center", styles['Heading2']))
+    story.append(Paragraph("Apex Medical Center", styles['Heading2']))
     story.append(Spacer(1, 0.3*inch))
     
     # Patient & Bill Info
